@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Trump Tweets Sentiment Analyzer</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@1.2.1/dist/chartjs-plugin-zoom.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      text-align: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: white;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    #chartContainer {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 15px;
+      padding: 20px;
+      margin: 30px 0;
+    }
+    canvas {
+      margin: 20px auto;
+      display: block;
+      width: 90% !important;
+      height: 400px !important;
+    }
+    .stats {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    #tweetText {
+      margin-top: 20px;
+      font-size: 16px;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 10px;
+      min-height: 60px;
+    }
+    .controls {
+      margin-bottom: 20px;
+    }
+    button {
+      margin: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: #4ecdc4;
+      color: #fff;
+      font-weight: bold;
+    }
+    button:hover {
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🐦 Trump Tweets Sentiment Analyzer</h1>
+
+    <div class="controls">
+      <label for="numTweets">Number of tweets to analyze:</label>
+      <input type="number" id="numTweets" value="10" min="2" max="100" />
+      <button onclick="analyzeTweets()">📊 Analyze Tweets</button>
+      <button onclick="window.location.href='/'">🏠 Back to Home</button>
+      <button onclick="resetZoom()">🔄 Reset Zoom</button>
+    </div>
+
+    <div class="loading" id="loading" style="display:none;">
+      <div class="spinner"></div> Analyzing tweets...
+    </div>
+
+    <div id="chartContainer" style="display:none;">
+      <canvas id="sentimentChart"></canvas>
+    </div>
+
+    <div class="stats" id="stats" style="display:none;"></div>
+    <div id="tweetText"><i>📍 Click on a data point to see the full tweet here...</i></div>
+  </div>
+
+  <script>
+    let chart;
+
+    async function analyzeTweets() {
+      const n = parseInt(document.getElementById("numTweets").value);
+      if (n < 2) {
+        alert("Please select at least 2 tweets.");
+        return;
+      }
+      if (n > 100) {
+        alert("Please select no more than 100 tweets.");
+        return;
+      }
+
+      document.getElementById("loading").style.display = "block";
+      document.getElementById("chartContainer").style.display = "none";
+      document.getElementById("stats").style.display = "none";
+      document.getElementById("tweetText").innerHTML = "<i>📍 Click on a data point to see the full tweet here...</i>";
+
+      try {
+        const response = await fetch("/analyze_trump", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ n }),
+        });
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || "Failed to analyze tweets");
+        }
+        const data = await response.json();
+
+        const times = data.sentiments.map((s) => new Date(s.time));
+        const positives = data.sentiments.map((s) => s.positive);
+        const negatives = data.sentiments.map((s) => s.negative);
+        const tweets = data.sentiments.map((s) => s.tweet);
+
+        if (chart) chart.destroy();
+        const ctx = document.getElementById("sentimentChart").getContext("2d");
+        chart = new Chart(ctx, {
+          type: "scatter",
+          data: {
+            datasets: [
+              {
+                label: "Positive Sentiment (%)",
+                data: times.map((t, i) => ({ x: t, y: positives[i], tweet: tweets[i] })),
+                backgroundColor: "#22c55e",
+                pointRadius: 7,
+                pointHoverRadius: 10,
+                showLine: false,
+              },
+              {
+                label: "Negative Sentiment (%)",
+                data: times.map((t, i) => ({ x: t, y: negatives[i], tweet: tweets[i] })),
+                backgroundColor: "#dc2626",
+                pointRadius: 7,
+                pointHoverRadius: 10,
+                showLine: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              title: {
+                display: true,
+                text: `Sentiment Analysis of ${data.sentiments.length} Trump Tweets`,
+                font: { size: 20, weight: "bold" },
+                color: "#1f2937",
+              },
+              tooltip: {
+                callbacks: {
+                  afterLabel: function (context) {
+                    return "Tweet: " + context.raw.tweet;
+                  },
+                },
+              },
+              zoom: {
+                pan: {
+                  enabled: true,
+                  mode: "x",
+                  modifierKey: null, // pan cursor drag anytime
+                },
+                zoom: {
+                  wheel: { enabled: true },
+                  pinch: { enabled: true },
+                  drag: { enabled: true, modifierKey: "shift" },
+                  mode: "x",
+                },
+              },
+            },
+            onHover: (event, elements) => {
+              const el = event.native ? event.native.target : null || event.target;
+              if (elements.length) {
+                el.style.cursor = "pointer";
+              } else {
+                el.style.cursor = "default";
+              }
+            },
+            onClick: (evt, activeEls) => {
+              if (activeEls.length > 0) {
+                const datasetIndex = activeEls[0].datasetIndex;
+                const index = activeEls[0].index;
+                const tweet = chart.data.datasets[datasetIndex].data[index].tweet;
+                const sentiment = datasetIndex === 0 ? "Positive" : "Negative";
+                const value = chart.data.datasets[datasetIndex].data[index].y.toFixed(1);
+                const date = new Date(chart.data.datasets[datasetIndex].data[index].x);
+                document.getElementById("tweetText").innerHTML =
+                  `<b>📝 Tweet (${sentiment}: ${value}%) - ${date.toLocaleDateString()}:</b><br>"${tweet}"`;
+              }
+            },
+            scales: {
+              x: {
+                type: "time",
+                title: { display: true, text: "Tweet Date" },
+              },
+              y: {
+                min: 0,
+                max: 100,
+                title: { display: true, text: "Sentiment Percentage (%)" },
+              },
+            },
+          },
+        });
+
+        let statsHtml = `
+          <div style="display:flex;justify-content:space-around;flex-wrap:wrap;">
+            <div><h3 style="color:#22c55e;">✅ Positive Sentiment</h3>
+              <p>Mean: ${data.mean_positive.toFixed(2)}%</p>
+              <p>SD: ${data.sd_positive.toFixed(2)}%</p>
+              <p>MSSD: ${data.mssd_positive.toFixed(2)}</p></div>
+            <div><h3 style="color:#ef4444;">❌ Negative Sentiment</h3>
+              <p>Mean: ${data.mean_negative.toFixed(2)}%</p>
+              <p>SD: ${data.sd_negative.toFixed(2)}%</p>
+              <p>MSSD: ${data.mssd_negative.toFixed(2)}</p></div>
+          </div>`;
+        document.getElementById("stats").innerHTML = statsHtml;
+
+        document.getElementById("chartContainer").style.display = "block";
+        document.getElementById("stats").style.display = "block";
+      } catch (error) {
+        alert("Error analyzing tweets: " + error.message);
+      } finally {
+        document.getElementById("loading").style.display = "none";
+      }
+    }
+
+    function resetZoom() {
+      if (chart) chart.resetZoom();
+    }
+  </script>
+</body>
+</html>

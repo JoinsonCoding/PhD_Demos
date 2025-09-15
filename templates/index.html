@@ -1,34 +1,143 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Home - Sentiment & Clock Demos</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-<style>
-body {
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    height:100vh;
-    font-family:system-ui;
-}
-button {
-    padding:20px 40px;
-    margin:20px;
-    font-size:20px;
-    cursor:pointer;
-    border-radius:8px;
-    border:none;
-    background:#3498db;
-    color:white;
-}
-button:hover { background:#2980b9; }
-</style>
+    <meta charset="UTF-8">
+    <title>Tweet Demo Tools</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 50px;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 3em;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .tools-grid {
+            display: grid;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .tool-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border-radius: 15px;
+            padding: 30px;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .tool-card:hover::before {
+            left: 100%;
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .tool-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .tool-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .tool-description {
+            font-size: 1em;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.8;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
 </head>
 <body>
-<h1>Welcome! Choose a Demo</h1>
-<button onclick="location.href='/sentiment'">Sentiment Analyzer</button>
-<button onclick="location.href='/clock'">Circular Clock</button>
+    <div class="container">
+        <h1 class="floating">🚀 Tweet Demo Tools</h1>
+        <p class="subtitle">Choose your Twitter Data Analysis Demo</p>
+        
+        <div class="tools-grid">
+            <a href="/sentiment" class="tool-card">
+                <span class="tool-icon">💭</span>
+                <div class="tool-title">Sentiment Emotion Dynamics Analyzer</div>
+                <div class="tool-description">Input your own Tweet examples, and explore the emotion dynamics metrics generated using their sentiment </div>
+            </a>
+            
+            <a href="/clock" class="tool-card">
+                <span class="tool-icon">🕐</span>
+                <div class="tool-title">Circular Clock</div>
+                <div class="tool-description">Explore how circular mean and median are calculated from timing of Tweet data</div>
+            </a>
+            
+            <a href="/trump" class="tool-card">
+                <span class="tool-icon">🐦</span>
+                <div class="tool-title">Trump Tweets Analysis</div>
+                <div class="tool-description">Explore the emotion dynamics of Donald Trump's Tweets</div>
+            </a>
+        </div>
+    </div>
 </body>
 </html>
