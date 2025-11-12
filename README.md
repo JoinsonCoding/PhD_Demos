@@ -35,6 +35,8 @@ You also have the option to generate a **random selection of times** of your cho
 
 ## Running These Demos
 
+You must have the latest version of Microsoft Visual C++ Redistributable (x64), which can be downloaded directly from Microsoft, and Python:
+
 These demos can be run from a command line terminal:
 
 ### 1. Clone the repository
@@ -53,6 +55,5 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Once running, visit the local webpage shown in your terminal (usually:
-http://127.0.0.1:5000)
+Once running, visit the local webpage shown in your terminal (usually: http://127.0.0.1:5000)
 
